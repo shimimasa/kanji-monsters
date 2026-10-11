@@ -1,6 +1,14 @@
 # 作業引き継ぎ / 再開ガイド
 
-## 次回はここから（2026-10-11、作業ブランチを push・Firestore 本番ルールを照合）
+## 次回はここから（2026-10-11、Firestore ルールを本番へ反映）
+
+- **状況**: `kanjibattlerpg-proto` の `(default)` データベースへ、リポジトリの `firestore.rules` だけを `firebase.cmd deploy --only firestore:rules --project kanjibattlerpg-proto` で反映した。CLI は `released rules firestore.rules to cloud.firestore` と `Deploy complete!` を表示。Hosting・アプリ本体はデプロイしていない。
+- **公開読み取りの判断**: 以前の本番ルールにあった `/meta/**` の誰でも読める許可は外した。現行 `src` に `/meta/` の参照がなく、コンソールで確認したルートコレクションは `users` のみ。現在の公開ルールはログインした本人の `users/{uid}/**` の読み書きだけを許可する。
+- **確認**: 事前の dry run でルールのコンパイル成功。反映後に Firebase コンソールのルール表示がローカルファイルと一致することを確認。ルール プレイグラウンドで未認証の `/meta/test` の読み取りは拒否、UID `test-user-a` による本人の `/users/test-user-a/save/current` の読み取りは許可、別人の `/users/test-user-b/save/current` は拒否。実データへの書き込みはしていない。
+- **作業状態**: 作業ブランチ `feature/content-bank-120`。本編・Firebase エラー案内の2コミットは前回 push 済み。今回の引き継ぎ更新はローカルのみ。作業前からある音声・ミニゲーム・報告書などの別件差分は含めない。
+- **残る判断**: 配信先の設定を Vercel に一本化するか、先生・おうちの人の画面試遊、先生チェック結果の反映、未使用画像17枚の削除は引き続き待ち。
+
+## 前回の調査（2026-10-11、作業ブランチを push・Firestore 本番ルールを照合）
 
 - **状況**: 本編開始エラー案内 `78cce2b6` と Firebase 初期化エラー案内 `74ce372c` を `origin/feature/content-bank-120` へ push 済み。PR・main へのマージ・本番公開はしていない。作業前からある音声・ミニゲーム・報告書などの別件差分は含めていない。
 - **Firestore の現状**: リポジトリには `firestore.rules` があり、`firebase.json` から参照済み。Firebase コンソールの `(default)` データベースに現在表示されるルールは、本人だけが `users/{uid}/**` を読み書きできる点でリポジトリと一致する。一方、本番には `/meta/**` を誰でも読める追加ルールがあり、リポジトリにはない。現行の `src` に `/meta/` の参照はなく、コンソールで見たルートのコレクション一覧は `users` のみだった。ルールの変更・デプロイはしていない。
