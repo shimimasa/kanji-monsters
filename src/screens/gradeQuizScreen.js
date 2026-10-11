@@ -424,7 +424,10 @@ const gradeQuizScreen = {
       textY = drawWrappedResultText(ctx, `ヒントなしで正解入力: ${summary.independentCorrect}もん`, centerX, textY, maxWidth, lineHeight) + 10;
       const examples = summary.independentKanjiIds.map(id => getKanjiById(id)?.kanji).filter(Boolean);
       if (examples.length) textY = drawWrappedResultText(ctx, `今回じぶんで答えた字: ${examples.join('・')}`, centerX, textY, maxWidth, lineHeight) + 10;
-      drawWrappedResultText(ctx, '読みちがいの漢字は「つぎのふくしゅう」に いれておいたよ', centerX, textY, maxWidth, lineHeight);
+      // 読みを確かめた字だけが次の復習に入る。全部じぶんで読めた時には案内しない。
+      if (this.stats.answers.some(answer => !answer.ok || answer.support === 'revealed')) {
+        drawWrappedResultText(ctx, 'あとで もう一度よむ字は「つぎのふくしゅう」に いれたよ', centerX, textY, maxWidth, lineHeight);
+      }
 
       // ボタン
       drawLearningButton(ctx, BTN.again, controls.scale);
