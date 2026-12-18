@@ -14,6 +14,9 @@ import { drawRoundedRect, drawEnhancedTabs as drawEnhancedTabsShared, tabIndexAt
 import { syncPortraitCanvas, restoreLandscapeCanvas, isPortraitCanvas } from './battle/portraitLayout.js';
 import { createScreenLifecycle } from '../core/screenLifecycle.js';
 import { stageTypeLines } from '../minigames/stageMatchup.js'; // ゴトモン拡張: タイプの ヒント
+import { gotomonService } from '../minigames/gotomonService.js';
+import { createHouseDialog } from '../ui/gotomonHouseDialog.js';
+import { createSeedDialog } from '../ui/seedDialog.js';
 
 /** 学年に応じたアイコンを返す */
 function getGradeIcon(grade) {
@@ -64,12 +67,12 @@ function drawEnhancedTabs(ctx, tabs, selectedValue, canvasWidth, animationTime) 
   });
 }
 
-// スマホを たてに 持った時の 下の ボタン（3つずつ 2段）。ふつうの 画面の 位置も ここで 戻す
-const FOOTER_BUTTONS = () => [backButton, practiceButton, quizButton, dexButton, monsterButton, profileButton];
+// スマホを たてに 持った時の 下の ボタン（4つと 3つの 2段）。ふつうの 画面の 位置も ここで 戻す
+const FOOTER_BUTTONS = () => [backButton, practiceButton, quizButton, dexButton, monsterButton, houseButton, profileButton];
 function layoutFooter(portrait) {
   FOOTER_BUTTONS().forEach((button, i) => {
     if (portrait) {
-      Object.assign(button, { x: 10 + (i % 3) * 157, y: i < 3 ? 564 : 620, width: 146, height: 48 });
+      Object.assign(button, i < 4 ? { x: 10 + i * 116, y: 564, width: 109, height: 48 } : { x: 10 + (i - 4) * 157, y: 620, width: 146, height: 48 });
     } else {
       Object.assign(button, { x: startX + (BUTTON_CONFIG.width + BUTTON_CONFIG.gap) * i, y: BUTTON_CONFIG.y,
         width: BUTTON_CONFIG.width, height: BUTTON_CONFIG.height });
@@ -94,16 +97,16 @@ const getUiRoot = () => {
   return uiRoot;
 };
 
-// フッターボタンを画面下部に水平一列に配置
+// フッターボタンを画面下部に水平一列に配置（7つ：ゴトモンの おうちを 足した）
 const BUTTON_CONFIG = {
-  width: 120,  // 幅を縮小（6ボタン対応）
+  width: 104,
   height: 40,
-  gap: 12,     // 間隔を縮小
+  gap: 8,
   y: 540
 };
 
-// 合計幅を計算（6ボタン）
-const totalWidth = (BUTTON_CONFIG.width * 6) + (BUTTON_CONFIG.gap * 5);
+// 合計幅を計算（7ボタン）
+const totalWidth = (BUTTON_CONFIG.width * 7) + (BUTTON_CONFIG.gap * 6);
 // 開始X座標を計算（中央揃え）
 const startX = (800 - totalWidth) / 2; // キャンバス幅800pxを想定
 
@@ -155,14 +158,36 @@ const monsterButton = {
   icon: '👾'
 };
 
-const profileButton = {
+// ゴトモンの おうち（つかまえた ゴトモンの へやと いつもの チーム）
+const houseButton = {
   x: startX + (BUTTON_CONFIG.width + BUTTON_CONFIG.gap) * 5,
+  y: BUTTON_CONFIG.y,
+  width: BUTTON_CONFIG.width,
+  height: BUTTON_CONFIG.height,
+  text: 'おうち',
+  icon: '🏠'
+};
+
+const profileButton = {
+  x: startX + (BUTTON_CONFIG.width + BUTTON_CONFIG.gap) * 6,
   y: BUTTON_CONFIG.y,
   width: BUTTON_CONFIG.width,
   height: BUTTON_CONFIG.height,
   text: 'プロフィール',
   icon: '🏆'
 };
+
+// ゴトモンの おうちを この画面の 上に ひらく（たねを あげる 画面も ここから。しんかは 広場の へやへ）
+function openGotomonHouse() {
+  if (document.querySelector('dialog.yt-house[open], dialog.yt-seed-dialog[open]')) return;
+  const dialog = createHouseDialog({ doc: document, service: gotomonService,
+    onSeeds: id => {
+      const seeds = createSeedDialog({ doc: document, service: gotomonService, selectedId: id,
+        onEvolution: gotomonId => publish('changeScreen', { name: 'miniGameHub', props: { evolutionId: gotomonId } }) });
+      document.body.append(seeds); seeds.showModal();
+    } });
+  document.body.append(dialog); dialog.showModal();
+}
 
 // マーカー半径
 const MARKER_SIZE = 32;
@@ -1224,6 +1249,7 @@ update(dt) {
     const isDexHovered = isMouseOverRect(this.mouseX, this.mouseY, dexButton);
     const isMonsterHovered = isMouseOverRect(this.mouseX, this.mouseY, monsterButton);
     const isProfileHovered = isMouseOverRect(this.mouseX, this.mouseY, profileButton);
+    const isHouseHovered = isMouseOverRect(this.mouseX, this.mouseY, houseButton);
 
     // リッチボタンで描画
     this._drawRichFooterButton(ctx, backButton, '#808080', isBackHovered); // グレー系
@@ -1233,6 +1259,7 @@ update(dt) {
     this._drawRichFooterButton(ctx, quizButton, quizEnabled ? '#e67e22' : '#a0a0a0', quizEnabled && isQuizHovered); // 橙系（テスト用）
     this._drawRichFooterButton(ctx, dexButton, '#2980b9', isDexHovered);   // 青系
     this._drawRichFooterButton(ctx, monsterButton, '#2980b9', isMonsterHovered); // 青系
+    this._drawRichFooterButton(ctx, houseButton, '#2f8f5b', isHouseHovered); // 緑系（ゴトモンの おうち）
     this._drawRichFooterButton(ctx, profileButton, '#2980b9', isProfileHovered); // 青系
   },
 
@@ -1306,6 +1333,9 @@ update(dt) {
     
     // テキストを右側に描画
     ctx.font = '14px "UDデジタル教科書体", sans-serif';
+    // 長い なまえ（プロフィール など）は ボタンに 収まる 大きさに 小さくする
+    const room = button.icon ? width * 0.66 : width - 8, wide = ctx.measureText(button.text).width;
+    if (wide > room) ctx.font = `${Math.max(10, Math.floor(14 * room / wide))}px "UDデジタル教科書体", sans-serif`;
     const textX = button.icon ? x + width * 0.65 : x + width / 2;
     ctx.fillText(button.text, textX, y + height / 2);
     
@@ -1520,6 +1550,13 @@ update(dt) {
     if (isMouseOverRect(x, y, monsterButton)) {
       publish('playSE', 'decide');
       publish('changeScreen', 'monsterDex');
+      return;
+    }
+
+    // ゴトモンの おうち
+    if (isMouseOverRect(x, y, houseButton)) {
+      publish('playSE', 'decide');
+      openGotomonHouse();
       return;
     }
 

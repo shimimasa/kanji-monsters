@@ -3,7 +3,9 @@ import { captureSaveContext } from '../core/saveData.js';
 import { ownedIdsFromSnapshot } from './collectionAdapter.js';
 import { getMonsterById } from '../loaders/dataLoader.js';
 import { getBonusMonsterFolder } from '../utils/monsterImagePaths.js';
-import { growthStatus, calculateXP, supportStyle } from './companionGrowth.js';
+import { growthStatus, calculateXP, supportStyle, XP_THRESHOLDS } from './companionGrowth.js';
+import { adventureXP, depositXP } from './adventureXp.js';
+import { normalizeHouse } from './gotomonHouse.js';
 import { betterRank } from './scoreRank.js';
 import { gameRank } from './gameRank.js';
 import { supportsShortCourse } from './courseLength.js';
@@ -240,6 +242,8 @@ export function createGotomonService({ ready = isSaveSessionReady, capture = cap
           : calculateXP({ completed, finished, correct, rank: rank.rank, newBest: points > previousBest, activeElapsedMs }) : 0;
         const after = growthStatus({ xp: before.xp + earnedXP });
         friend.xp = after.xp; friend.level = after.level;
+        // けいけんちの たね: the jar gets as much as the あいぼう earned (also when it is fully grown).
+        if (earnedXP > 0) progress.xpBank = { version: 1, xp: depositXP(progress.xpBank?.xp, earnedXP) };
         // パーティ: each supporter gets half the companion's XP (nothing else changes for it).
         const supporters = (run?.supporters ?? []).filter(id => snapshot.player.collection.gotomonIds.includes(id)).map(id => {
           const mate = progress.companions[id] ??= { plays: 0, friendship: 0, medals: [] };
@@ -313,10 +317,86 @@ export function createGotomonService({ ready = isSaveSessionReady, capture = cap
           newSecrets: openedSecrets(lookup(gotomonId), { friendship: friendshipBefore }, friend),
           newLooks: openedLooks(lookBefore, lookProgress(friend, gotomonId)),
           newOutfits: Object.entries(outfitProgress(friend, { gameCount: GAME_COUNT })).filter(([id, p]) => p.unlocked && !outfitBefore[id].unlocked).map(([id]) => id),
-          bestTimeMs:game.bestTimeMs??null,previousTimeMs:previousTime,newTimeBest:validTime&&(!previousTime||roundedTime<previousTime) };
+          bestTimeMs:game.bestTimeMs??null,previousTimeMs:previousTime,newTimeBest:validTime&&(!previousTime||roundedTime<previousTime),
+          bankedXP: earnedXP, xpBank: count(progress.xpBank?.xp) };
       });
       if (outcome.ok && run) run.receipt = reward;
       if (outcome.ok && reward?.sticker) reviewable.set(sessionId, { owner, gameId, gotomonId });
+      return { ...outcome, reward: outcome.ok ? reward : null };
+    },
+    // ゴトモンの おうち: rooms and いつもの チーム, cleaned against the Gotomon owned now.
+    getHouse() {
+      const current = read();
+      return normalizeHouse(current?.snapshot.player.miniGames?.house, ownedIdsFromSnapshot(current?.snapshot));
+    },
+    // change(house) returns the next house (or null to refuse). Only rooms and the team change.
+    updateHouse(change) {
+      let house = null;
+      const outcome = save(snapshot => {
+        const owned = snapshot.player.collection.gotomonIds;
+        const progress = snapshot.player.miniGames ??= { version: 1, games: {}, companions: {} };
+        const next = change(normalizeHouse(progress.house, owned));
+        if (!next) throw new Error('House change refused');
+        house = normalizeHouse(next, owned);
+        progress.house = house;
+      });
+      return { ...outcome, house: outcome.ok ? house : null };
+    },
+    // The main adventure's saved counts, read with the save's owner in one go (adventureGrowth).
+    getAdventureCounts() {
+      const current = read();
+      if (!current) return null;
+      const answers = current.snapshot.player?.study?.answers ?? {};
+      const answered = Object.values(answers).reduce((sum, stats) => sum + count(stats?.correct) + count(stats?.incorrect), 0);
+      return { owner: current.owner, answered, cleared: count(current.snapshot.player?.coreStats?.stagesCleared) };
+    },
+    // けいけんちの たね: how much is in the shared jar.
+    getXpBank: () => count(getProgress().xpBank?.xp),
+    // Gives XP from the jar to one owned Gotomon (never past Lv10, never more than the jar holds).
+    giveBankXp(gotomonId, amount) {
+      const wanted = Number.isSafeInteger(amount) && amount > 0 ? amount : 0;
+      if (!wanted || !getOwnedGotomon().some(item => item.id === gotomonId)) return { ok: false };
+      let reward = null;
+      const outcome = save(snapshot => {
+        if (!snapshot.player.collection.gotomonIds.includes(gotomonId)) throw new Error('Gotomon is not owned');
+        const progress = snapshot.player.miniGames ??= { version: 1, games: {}, companions: {} };
+        progress.companions ??= {};
+        const friend = progress.companions[gotomonId] ??= { plays: 0, friendship: 0, medals: [] };
+        const before = growthStatus(friend), held = count(progress.xpBank?.xp);
+        const given = Math.min(wanted, held, XP_THRESHOLDS[XP_THRESHOLDS.length - 1] - before.xp);
+        if (given <= 0) throw new Error('Nothing to give');
+        const titlesBefore = earnedTitleIds(progress.companions), lookBefore = lookProgress(friend, gotomonId);
+        const after = growthStatus({ xp: before.xp + given });
+        friend.xp = after.xp; friend.level = after.level;
+        progress.xpBank = { version: 1, xp: held - given };
+        reward = { given, before, after, levelUp: after.level > before.level, newMove: before.level < 7 && after.level >= 7,
+          newLooks: openedLooks(lookBefore, lookProgress(friend, gotomonId)), newTitles: newTitles(titlesBefore, progress.companions),
+          xpBank: held - given };
+      });
+      return { ...outcome, reward: outcome.ok ? reward : null };
+    },
+    // The あいぼう grows in the main adventure: XP for answered questions and stage clears,
+    // and the same amount into the jar. Counted by adventureGrowth at each screen change.
+    awardAdventureXP({ owner, answered = 0, cleared = 0 } = {}) {
+      const earnedXP = adventureXP({ answered, cleared });
+      const current = read();
+      if (!earnedXP || !owner || owner !== current?.owner) return { ok: false };
+      const companionId = current.snapshot.player.miniGames?.selectedGotomonId;
+      if (!companionId || !current.snapshot.player.collection.gotomonIds.includes(companionId)) return { ok: false };
+      let reward = null;
+      const outcome = save(snapshot => {
+        if (!snapshot.player.collection.gotomonIds.includes(companionId)) throw new Error('Companion is not owned');
+        const progress = snapshot.player.miniGames ??= { version: 1, games: {}, companions: {} };
+        progress.companions ??= {};
+        const friend = progress.companions[companionId] ??= { plays: 0, friendship: 0, medals: [] };
+        const titlesBefore = earnedTitleIds(progress.companions), lookBefore = lookProgress(friend, companionId);
+        const before = growthStatus(friend), after = growthStatus({ xp: before.xp + earnedXP });
+        friend.xp = after.xp; friend.level = after.level;
+        progress.xpBank = { version: 1, xp: depositXP(progress.xpBank?.xp, earnedXP) };
+        reward = { gotomonId: companionId, earnedXP, gainedXP: after.xp - before.xp, before, after, levelUp: after.level > before.level,
+          newLooks: openedLooks(lookBefore, lookProgress(friend, companionId)), newTitles: newTitles(titlesBefore, progress.companions),
+          xpBank: count(progress.xpBank.xp) };
+      });
       return { ...outcome, reward: outcome.ok ? reward : null };
     },
     // The がんばり mark on this run's sticker, once its build-again review was done to the end.

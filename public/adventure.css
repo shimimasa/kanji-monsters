@@ -213,3 +213,84 @@
 .yt-title .yt-title-reset-actions .yt-title-reset-cancel{border-color:#81958e;background:#fff;color:#203c3a}
 .yt-title .yt-title-reset-actions .yt-title-reset-apply{border-color:#a54b3c;background:#a54b3c}
 .yt-title-reset-word:focus-visible{outline:3px solid #246bbc;outline-offset:3px}
+/* あいぼう えらび（いつもの あいぼう＋さがせる 一覧）と けいけんちの たね */
+.yt-team{display:grid;gap:8px;margin:12px 0 4px}
+.yt-world .yt-team-lead,.yt-companion-dialog .yt-team-lead{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:2px solid #4c8f73;border-radius:16px;background:#eef8f1;color:var(--yt-ink);font:inherit;text-align:left;cursor:pointer}
+.yt-team-lead .gt-portrait{width:72px;height:72px;flex:none}
+.yt-team-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.yt-team-copy small{font-size:12px;color:#4b6b5d}.yt-team-copy strong{font-size:20px}.yt-team-level{font-size:13px;color:#3f5f52}
+.yt-team-change{flex:none;padding:6px 12px;border-radius:999px;background:#206b57;color:#fff;font-weight:800;font-size:14px}
+.yt-team-supporters{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.yt-team-supporters-title{font-weight:800;font-size:14px;margin-right:2px}
+.yt-team-mate,.yt-team-add{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:3px 10px 3px 4px;border:1px solid #9ab8a8;border-radius:999px;background:#fff;color:var(--yt-ink);font:inherit;font-size:13px;cursor:pointer}
+.yt-team-mate .gt-portrait{width:32px;height:32px}.yt-team-mate-x{font-weight:900;color:#8a4a3a}.yt-team-add{padding:3px 12px;border-style:dashed;font-weight:800}
+.yt-team-picker,.yt-seed-picker{display:grid;gap:8px;margin:8px 0;padding:10px;border:2px solid #c9dccf;border-radius:16px;background:#fff}
+.yt-team-picker-title{margin:0;font-weight:800}
+.yt-team-done{justify-self:end;min-height:44px;padding:6px 20px;border:0;border-radius:12px;background:#206b57;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.yt-gpicker{display:grid;gap:8px}.yt-gpicker-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.yt-gpicker-search,.yt-gpicker-sort{min-height:42px;padding:6px 10px;border:1px solid #9ab8a8;border-radius:10px;background:#fff;color:var(--yt-ink);font:inherit;font-size:15px;min-width:0}
+.yt-gpicker-types{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.yt-gpicker-type{flex:none;min-height:36px;padding:4px 12px;border:1px solid #9ab8a8;border-radius:999px;background:#fff;color:var(--yt-ink);font:inherit;font-size:13px;cursor:pointer}
+.yt-gpicker-type[aria-pressed=true]{background:#206b57;border-color:#206b57;color:#fff;font-weight:800}
+.yt-gpicker-count{margin:0;font-size:13px;color:#4b6b5d}
+.yt-gpicker-more{min-height:44px;border:1px dashed #6f9c86;border-radius:12px;background:#f6fbf7;color:var(--yt-ink);font:inherit;font-weight:800;cursor:pointer}
+.yt-seed-open{min-height:40px;padding:6px 12px;border:1px solid #8cc39f;border-radius:999px;background:#effaf1;color:#1f5a3e;font:inherit;font-weight:800;cursor:pointer}
+.yt-seed-jar{margin:4px 0;font-weight:800}.yt-seed-count{font-size:30px;color:#2f7d4e}
+.yt-seed-target{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#eef8f1}
+.yt-seed-target .gt-portrait{width:80px;height:80px;flex:none}.yt-seed-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.yt-seed-copy strong{font-size:19px}.yt-seed-copy progress{width:100%}
+.yt-seed-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.yt-seed-give{min-height:50px;border:0;border-radius:14px;background:#37a86a;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #1f6e43}
+.yt-seed-give:disabled{background:#c9d6cd;color:#5f6f66;box-shadow:none;cursor:default}
+.yt-seed-result{min-height:1.4em}.yt-seed-result strong{color:#b45f06;font-size:18px}.yt-seed-result p{margin:4px 0}
+.yt-seed-other{min-height:42px;padding:6px 14px;border:1px solid #6f9c86;border-radius:12px;background:#fff;color:var(--yt-ink);font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:480px){.yt-team-lead .gt-portrait{width:56px;height:56px}.yt-team-copy strong{font-size:17px}.yt-gpicker-tools{grid-template-columns:1fr}.yt-seed-target .gt-portrait{width:64px;height:64px}}
+.yt-seed-copy .yt-type-chip,.yt-team-copy .yt-type-chip{align-self:flex-start}
+.yt-companion-dialog .yt-seed-give{border:0;background:#37a86a;color:#fff;box-shadow:0 3px 0 #1f6e43}
+.yt-companion-dialog .yt-seed-give:disabled{background:#c9d6cd;color:#5f6f66;box-shadow:none}
+.yt-companion-dialog .yt-team-done{border:0;background:#206b57;color:#fff}
+.yt-companion-dialog .yt-gpicker-type[aria-pressed=true]{background:#206b57;border-color:#206b57;color:#fff}
+.yt-companion-dialog .yt-team-lead.yt-friend-choice{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 14px;font-size:15px!important;text-align:left}
+.yt-companion-dialog .yt-team-lead.yt-friend-choice .gt-portrait{width:72px;height:72px}
+.yt-team-lead .yt-team-copy{align-items:flex-start}
+@media(max-width:480px){.yt-companion-dialog .yt-team-lead.yt-friend-choice .gt-portrait{width:56px;height:56px}}
+.yt-gpicker .yt-picker-grid{max-height:none;overflow:visible;grid-auto-rows:auto;align-items:stretch}
+.yt-gpicker .yt-friend-choice{height:auto;min-height:150px;padding:8px 6px}
+.yt-gpicker-types{flex-wrap:wrap;overflow:visible}
+/* ゴトモンの おうち（へや・いつもの チーム・ゴトモンの カード） */
+.yt-house-open{font-weight:800}
+.yt-house-status{min-height:1.3em;margin:4px 0;font-weight:800;color:#2f7d4e}
+.yt-house-team h3,.yt-house-editor h3{margin:6px 0;font-size:17px}
+.yt-house-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.yt-companion-dialog .yt-house-slot{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;padding:4px;border:2px solid #e0b84a;border-radius:12px;background:#fffbe8;color:var(--yt-ink);font:inherit;font-size:12px;cursor:pointer;min-width:0}
+.yt-house-slot .gt-portrait{width:56px;height:56px}.yt-house-slot span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt-house-slot-empty{display:grid!important;place-items:center;border:2px dashed #d8cfa8!important;background:#fffdf6!important;color:#a99f7a!important;cursor:default!important}
+.yt-house-rooms{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.yt-companion-dialog .yt-house-room{min-height:42px;padding:6px 14px;border:2px solid var(--room,#c9d6cd);border-radius:999px;background:#fff;color:var(--yt-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.yt-companion-dialog .yt-house-room[aria-selected=true]{background:var(--room,#206b57);border-color:#1f3a2e;font-weight:900}
+.yt-companion-dialog .yt-house-room[data-room=all][aria-selected=true]{background:#206b57;color:#fff}
+.yt-companion-dialog .yt-house-room-add{border-style:dashed}
+.yt-house-room-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.yt-companion-dialog .yt-house-tool{min-height:42px;padding:6px 12px;border:1px solid #6f9c86;border-radius:12px;background:#fff;color:var(--yt-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.yt-companion-dialog .yt-house-save{min-height:44px;padding:6px 16px;border:0;border-radius:12px;background:#206b57;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.yt-companion-dialog .yt-house-save:disabled{background:#c9d6cd;color:#4f5f56;cursor:default}
+.yt-companion-dialog .yt-house-danger{min-height:42px;padding:6px 14px;border:0;border-radius:12px;background:#b4532f;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.yt-house-confirm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding:8px;border-radius:12px;background:#fff4e8}.yt-house-confirm p{margin:0;flex-basis:100%}
+.yt-house-editor{display:grid;gap:8px;margin:8px 0;padding:10px;border:2px solid #c9dccf;border-radius:16px;background:#fff}
+.yt-house-name{min-height:44px;padding:6px 10px;border:1px solid #9ab8a8;border-radius:10px;font:inherit;font-size:16px}
+.yt-house-ideas,.yt-house-colors{display:flex;flex-wrap:wrap;gap:6px}
+.yt-companion-dialog .yt-house-idea{min-height:36px;padding:4px 10px;border:1px dashed #9ab8a8;border-radius:999px;background:#f6fbf7;color:var(--yt-ink);font:inherit;font-size:13px;cursor:pointer}
+.yt-companion-dialog .yt-house-color{min-height:40px;padding:4px 12px;border:2px solid transparent;border-radius:999px;background:var(--room);color:#1f3a2e;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.yt-companion-dialog .yt-house-color[aria-checked=true]{border-color:#1f3a2e;box-shadow:0 0 0 2px #fff inset}
+.yt-house-card{display:grid;gap:8px;margin:8px 0;padding:12px;border:2px solid #4c8f73;border-radius:16px;background:#eef8f1}
+.yt-house-card-top{display:flex;gap:12px;align-items:center}.yt-house-card-top .gt-portrait{width:96px;height:96px;flex:none}
+.yt-house-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;font-size:14px}.yt-house-card-copy strong{font-size:20px}.yt-house-card-copy .yt-type-chip{align-self:flex-start}.yt-house-card-copy progress{width:100%}
+.yt-house-where{display:flex;align-items:center;gap:6px;font-weight:700}.yt-house-where select,.yt-house-target{min-height:42px;padding:4px 8px;border:1px solid #9ab8a8;border-radius:10px;font:inherit;background:#fff}
+.yt-house-actions{display:flex;flex-wrap:wrap;gap:6px}
+.yt-house-move{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;padding:8px;border-radius:12px;background:#fff4c8;font-weight:800}
+.yt-gpicker-team{font-size:11px;font-weight:900;color:#a46b00}
+@media(max-width:480px){.yt-house-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.yt-house-card-top .gt-portrait{width:72px;height:72px}}
+/* おうち・たねの 画面は 冒険の 画面（広場の外）でも 開くので、ダイアログの 中で 決める */
+.yt-companion-dialog [hidden]{display:none!important}
+.yt-companion-dialog .yt-picker-header button{min-height:42px;padding:6px 16px;border:1px solid #6f9c86;border-radius:12px;background:#fff;color:var(--yt-ink);font:inherit;font-weight:700;cursor:pointer}
+.yt-companion-dialog .yt-picker-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.yt-companion-dialog{font-family:"UDデジタル教科書体","Hiragino Sans",system-ui,sans-serif}
+.yt-companion-dialog .yt-friend-choice,.yt-companion-dialog .yt-team-mate,.yt-companion-dialog .yt-gpicker-more{font:inherit;border:1px solid #92a89b;border-radius:12px;background:#fffdf6;color:var(--yt-ink);cursor:pointer}
+.yt-companion-dialog .yt-gpicker-more{border-style:dashed;font-weight:800}

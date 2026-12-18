@@ -250,6 +250,8 @@ export function createMiniGameShell({ doc, view, definition, gotomon, supporters
       const mates = value?.duplicate ? [] : value?.supporters ?? [];
       const learned = !value?.duplicate && value?.newMove && gotomon?.type ? moveFor(gotomon.type, value.after.level).name : null;
       partyNotice.textContent = [learned ? `${gotomon.name}が あたらしい わざ「${learned}」を おぼえた！` : '',
+        // けいけんちの たね: the shared jar got as much as the あいぼう earned.
+        !value?.duplicate && value?.bankedXP > 0 ? `🌱 けいけんちの たね +${value.bankedXP}（ぜんぶで ${value.xpBank}）` : '',
         ...mates.map((mate, i) => { const friend = supporters.find(item => item.id === mate.id);
           return `${i ? '' : 'サポーター '}${friend?.name ?? 'サポーター'} XP +${mate.earnedXP}${mate.levelUp ? ` → Lv${mate.level}になった！` : ''}${mate.newMove && friend?.type ? ` わざ「${moveFor(friend.type, mate.level).name}」を おぼえた！` : ''}`; })].filter(Boolean).join(' · ');
       partyNotice.hidden = !partyNotice.textContent;
