@@ -4,7 +4,8 @@
 
 - **公開**: ユーザーの「音声の変更もPRを作ってマージして本番に出して」を受け、作業ツリーに残っていた音声の変更を `e97e6443` にまとめ、[PR #157](https://github.com/shimimasa/kanji-monsters/pull/157) で main `58f166a5` へマージ。Vercel の Preview・Production とも `Deployment has completed`。中身は完了音3種・命中音3種（自作の合成音、mp3・ogg・m4a）、`silentIncorrect` のゲームでは不正解音を鳴らさない、あいぼうの わざ の演出のタイプ別化。これで本番のとけいのゲームも間違えた時に無音になる。
 - **確認**: ビルド成功、全19組 `ALL-PASS`。専用Chromeでとけいのゲームを遊び、間違えた問題は音なし、正解は `se_correct`、完走で `se_minigame_clear_a` を記録。本番のページで新しい6音を再生し、すべて m4a で鳴った（完了音1.55〜1.82秒、命中音0.34〜0.40秒）。けいさんインベーダーで命中音が鳴る場面の実プレイ、実機での聞こえ方は未確認。
-- **見つけた既存の問題（未対応・要判断）**: `.gitattributes` で mp3・ogg・wav などが Git LFS 管理になっており、**Vercel の本番では mp3・ogg が LFS のポインタ（約130バイトのテキスト）のまま配信されている**（既存の `se_correct.mp3`・`bgm_title.mp3` なども同じ）。音が鳴るのは、audioManager が ogg→m4a→mp3 の順に試し、LFS 管理外の m4a が本物だから。毎回 ogg の読み込みに1回失敗してから m4a を鳴らしている。直すなら Vercel の設定で Git LFS を有効にするか、配信順を m4a 優先にするか、m4a だけを配信する。方針はユーザーに聞く。
+- **m4a 優先に変更して本番公開（同日）**: ユーザーの選択「2. m4a を先に試す」を受け、audioManager の拡張子の優先順を m4a→ogg→mp3 に変更（`8d1439fc`、[PR #158](https://github.com/shimimasa/kanji-monsters/pull/158) で main `e66dd8ee` へマージ、Vercel 本番 `Deployment has completed`）。本番のとけいのゲームでボタンを実タップし、`se_mini_move.m4a` が最初の試行で鳴ることを確認（以前は ogg の失敗が先にあった）。ogg・mp3 が LFS ポインタのまま配信される状態自体は残っている（m4a を再生できないブラウザでは音が鳴らない可能性。Safari・Firefox の実機は未確認）。
+- **見つけた既存の問題（m4a 優先で回避済み）**: `.gitattributes` で mp3・ogg・wav などが Git LFS 管理になっており、**Vercel の本番では mp3・ogg が LFS のポインタ（約130バイトのテキスト）のまま配信されている**（既存の `se_correct.mp3`・`bgm_title.mp3` なども同じ）。音が鳴るのは、audioManager が ogg→m4a→mp3 の順に試し、LFS 管理外の m4a が本物だから。毎回 ogg の読み込みに1回失敗してから m4a を鳴らしている。直すなら Vercel の設定で Git LFS を有効にするか、配信順を m4a 優先にするか、m4a だけを配信する。方針はユーザーに聞く。
 - **作業状態**: 作業ツリーに残る別件は `.firebase/hosting.ZGlzdA.cache`、`scripts/deploy-vercel-preview.ps1`、報告書（`YOMITABI_*.md` など）と `.tmp/`。今回は含めていない。
 
 ## 前回の作業（2026-12-18、とけいのミニゲーム「ゴトモン・とけいあわせ」を追加）
