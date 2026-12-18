@@ -14,6 +14,14 @@ import { courseCountLabel } from './courseLength.js';
 
 // Intro cards are shown once per game per page load; replays start directly.
 const seenIntros = new Set();
+let minigameClearSoundIndex = 0, minigameHitSoundIndex = 0;
+const nextMinigameSound = (kind) => {
+  const keys = kind === 'clear'
+    ? ['miniGameClearA', 'miniGameClearB', 'miniGameClearC']
+    : ['miniGameHitA', 'miniGameHitB', 'miniGameHitC'];
+  if (kind === 'clear') return keys[minigameClearSoundIndex++ % keys.length];
+  return keys[minigameHitSoundIndex++ % keys.length];
+};
 
 export function createMiniGameShell({ doc, view, definition, gotomon, supporters = [], play, reviewMode = false, pace = 'normal', course = null, shortCourse = false, onPause, onBoost, onAct, onAdvance, onBack, onReplay, award,
   onReview, onNormalPlay, onNotebook, onEvolution, onRetryMistakes, getMistakeCount = () => 0, getReviewCount = () => 0,
@@ -79,7 +87,9 @@ export function createMiniGameShell({ doc, view, definition, gotomon, supporters
   const skillLabel = element(doc, 'span'); skill.append(gauge, skillLabel); hud.append(skill);
   const moveBurst = element(doc, 'span', 'gt-move-burst'); moveBurst.setAttribute('aria-hidden', 'true');
   moveBurst.dataset.type = move?.type || gotomon?.type || 'odd';
-  moveBurst.textContent = ({ food: '🍞', nature: '🍃', legend: '✨', fest: '🥁', history: '📜', craft: '⚙️', odd: '💫' })[moveBurst.dataset.type] || '💫';
+  const moveGlyph = element(doc, 'span', 'gt-move-glyph');
+  moveGlyph.textContent = ({ food: '🍞', nature: '🍃', legend: '✨', fest: '🥁', history: '📜', craft: '⚙️', odd: '💫' })[moveBurst.dataset.type] || '💫';
+  moveBurst.append(moveGlyph);
   skill.append(moveBurst);
   if (!arcadeView) howTo.after(hud);
   const scene = arcadeView ? null : createCompanionScene({ doc, root, info, gotomon, act: onAct });
@@ -319,8 +329,9 @@ export function createMiniGameShell({ doc, view, definition, gotomon, supporters
       }
       if (soundAnswers!==current.answered||soundBoosts!==current.boosts||soundComplete!==current.completed) {
         soundAnswers=current.answered;soundBoosts=current.boosts;soundComplete=current.completed;
-        if (['correct','boost','celebrate'].includes(current.reaction)) publish('playSE', current.reaction==='correct'?(info.scene==='shoot'?(current.combo>=3?'defeat':'attack'):'correct'):'achievement');
-        else if (current.reaction === 'incorrect') publish('playSE', 'wrong');
+        if (current.completed && !reviewMode) publish('playSE', nextMinigameSound('clear'));
+        else if (['correct','boost','celebrate'].includes(current.reaction)) publish('playSE', current.reaction==='correct'?(info.scene==='shoot'?(current.combo>=3?'defeat':nextMinigameSound('hit')):'correct'):'achievement');
+        else if (current.reaction === 'incorrect' && !info.silentIncorrect) publish('playSE', 'wrong');
         // An enemy reached the barrier or the gate: the shield sound, never the wrong-answer buzzer.
         else if (current.reaction === 'timeout') publish('playSE', 'shield1');
         else if (current.reaction === 'partial') publish('playSE','decide');
