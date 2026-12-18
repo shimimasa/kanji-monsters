@@ -1,10 +1,11 @@
 import { scoreRank } from './scoreRank.js';
 import { NEW_GAME_CONTENT } from './balancedEight/content.js';
+import { CLOCK_ROUNDS } from './gotomonClock/clockContent.js';
 
 // The eight six-question games have a complete run of six answers. Their rank
 // must not ask for an eighth correct answer, regardless of companion bonuses.
 export function gameRank(gameId, score, correct) {
-  const total = NEW_GAME_CONTENT[gameId]?.rounds.length;
+  const total = NEW_GAME_CONTENT[gameId]?.rounds.length ?? (gameId === 'gotomonClock' ? CLOCK_ROUNDS : undefined);
   if (!total) return scoreRank(gameId, score, correct);
   const answered = Math.max(0, Math.min(total, Number(correct) || 0));
   const steps = [0, Math.ceil(total / 3), Math.ceil(total * 2 / 3), total];

@@ -18,9 +18,9 @@ test('6問の全問正解はSランクになり、到達不能な次の目標を
 
 test('8種類48問のデータは重複のない選択肢と一意の正答を持ち、全て登録される', () => {
   assert.equal(NEW_GAME_IDS.length, 8);
-  assert.equal(Object.keys(miniGameRegistry).length, 50);
+  assert.equal(Object.keys(miniGameRegistry).length, 51);
   const listed = hubSections('all').flatMap(section => section.games);
-  assert.equal(new Set(listed).size, 50);
+  assert.equal(new Set(listed).size, 51);
   for (const id of NEW_GAME_IDS) {
     const content = NEW_GAME_CONTENT[id];
     assert.equal(content.rounds.length, 6, id);

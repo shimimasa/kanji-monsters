@@ -10,6 +10,7 @@ import { bindInputSubmission, classifyReadingAnswer } from '../core/answerSubmis
 import { commitLearningOutcome } from '../core/learningOutcome.js';
 import { createScreenLifecycle } from '../core/screenLifecycle.js';
 import { getQuizResultSummary } from '../core/learningPresentation.js';
+import ReviewQueue from '../models/reviewQueue.js';
 import { getLearningControls, drawLearningButton, placeLearningInput } from '../ui/learningControls.js';
 import { syncPortraitCanvas, restoreLandscapeCanvas, isPortraitCanvas, placePortraitInput, PORTRAIT } from './battle/portraitLayout.js';
 
@@ -58,10 +59,14 @@ const gradeQuizScreen = {
     const controls = getLearningControls(this.canvas);
     if (isPortraitCanvas(this.canvas)) {
       // スマホを たてに 持った時（480×680）: もどるは 左上、モンスターは 上、漢字は まん中、
-      // こたえる（おわった時は 3つの ボタン）は いちばん下（2026-10-04）
+      // こたえる（おわった時は 復習予定に応じて 2〜3個の ボタン）は いちばん下
       const h = controls.submit.h, y = PORTRAIT.H - h - 12;
       Object.assign(BTN.back, controls.back, { x: 10, y: 10, w: 130, h: Math.max(controls.back.h, 50) });
       [['again', 10], ['review', 166], ['select', 322]].forEach(([key, x]) => Object.assign(BTN[key], { x, y, w: 148, h }));
+      if (this.phase === 'result' && !this.hasDueReviews) {
+        BTN.again.x = 80;
+        BTN.select.x = 252;
+      }
       Object.assign(MONSTER_PANEL, { x: 130, y: 76, w: 220, h: 160 });
       Object.assign(KANJI_BOX, { centerX: 240, centerY: 340, w: 180, h: 180 });
       controls.submit = { ...controls.submit, x: 10, y, w: 460, h };
@@ -76,10 +81,18 @@ const gradeQuizScreen = {
         const label = BTN[key].label;
         Object.assign(BTN[key], controls[source], {label, y: controls.submit.y});
       }
+      if (this.phase === 'result' && !this.hasDueReviews) {
+        BTN.again.x = 145;
+        BTN.select.x = 415;
+      }
     } else {
       Object.assign(BTN.again, { x: 150, y: 480, w: 150, h: 52 });
       Object.assign(BTN.review, { x: 325, y: 480, w: 150, h: 52 });
       Object.assign(BTN.select, { x: 500, y: 480, w: 170, h: 52 });
+      if (this.phase === 'result' && !this.hasDueReviews) {
+        BTN.again.x = 225;
+        BTN.select.x = 405;
+      }
     }
     controls.submit.y = controls.compact ? controls.submit.y : 480;
     KANJI_BOX.centerY = 220;
@@ -100,6 +113,7 @@ const gradeQuizScreen = {
   locked: false,        // フィードバック表示中は次の解答を受け付けない
   _advanceTimer: null,
   phase: 'quiz', // 'quiz' | 'result'
+  hasDueReviews: false,
   stats: {
     correct: 0,
     wrong: 0,
@@ -139,6 +153,7 @@ const gradeQuizScreen = {
     this.index = 0;
     this.stats = { correct: 0, wrong: 0, answers: [] };
     this.phase = 'quiz';
+    this.hasDueReviews = false;
     this.locked = false;
     if (this._advanceTimer) { clearTimeout(this._advanceTimer); this._advanceTimer = null; }
     this._loadCurrent();
@@ -209,8 +224,8 @@ const gradeQuizScreen = {
           publish('changeScreen', ['gradeQuiz', { grade: this.grade, numQuestions: this.numQuestions }]);
           return;
         }
-        if (isMouseOverRect(x, y, BTN.review)) {
-          // 復習へ（キューが作成済み想定）
+        if (this.hasDueReviews && isMouseOverRect(x, y, BTN.review)) {
+          // きょう読む予定の字がある時だけ復習へ
           publish('changeScreen', 'reviewStage');
           return;
         }
@@ -309,6 +324,7 @@ const gradeQuizScreen = {
       if (this.index >= this.order.length) {
         // 終了
         this.phase = 'result';
+        this.hasDueReviews = ReviewQueue.size() > 0;
         // 入力欄は隠す（_adjustInputPosition が !important で block を立てているため、
         // 同じ強さで上書きしないと隠れない）
         if (this.inputEl) this.inputEl.style.setProperty('display', 'none', 'important');
@@ -424,11 +440,14 @@ const gradeQuizScreen = {
       textY = drawWrappedResultText(ctx, `ヒントなしで正解入力: ${summary.independentCorrect}もん`, centerX, textY, maxWidth, lineHeight) + 10;
       const examples = summary.independentKanjiIds.map(id => getKanjiById(id)?.kanji).filter(Boolean);
       if (examples.length) textY = drawWrappedResultText(ctx, `今回じぶんで答えた字: ${examples.join('・')}`, centerX, textY, maxWidth, lineHeight) + 10;
-      drawWrappedResultText(ctx, '読みちがいの漢字は「つぎのふくしゅう」に いれておいたよ', centerX, textY, maxWidth, lineHeight);
+      // 読みを確かめた字だけが次の復習に入る。全部じぶんで読めた時には案内しない。
+      if (this.stats.answers.some(answer => !answer.ok || answer.support === 'revealed')) {
+        drawWrappedResultText(ctx, 'あとで もう一度よむ字は「つぎのふくしゅう」に いれたよ', centerX, textY, maxWidth, lineHeight);
+      }
 
       // ボタン
       drawLearningButton(ctx, BTN.again, controls.scale);
-      drawLearningButton(ctx, BTN.review, controls.scale);
+      if (this.hasDueReviews) drawLearningButton(ctx, BTN.review, controls.scale);
       drawLearningButton(ctx, BTN.select, controls.scale);
     }
   },

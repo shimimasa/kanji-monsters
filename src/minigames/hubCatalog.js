@@ -14,7 +14,7 @@ export const HUB_SUBJECTS = Object.freeze([
 const ONLY = Object.freeze({
   kanji: Object.freeze(['photoRally', 'kanjiBingo', 'kanjiMemory', 'gotomonShop', 'kanjiSort', 'gotomonParts', 'gotomonOthello', 'tripSugoroku', 'kanjiDefense']),
   english: Object.freeze(['abcPost', 'englishRadio', 'replyCafe', 'englishRoom', 'englishChoice', 'gotomonFishing', 'gotomonSnake']),
-  math: Object.freeze(['shapeMosaic', 'mathSprint', 'gotomonToss', 'gotomonColoring', 'mathInvader', 'gotomonMeteor', 'gotomonMerge', 'gotomonBubble', 'gotomonPuyo', 'gotomonBreakout']),
+  math: Object.freeze(['gotomonClock', 'shapeMosaic', 'mathSprint', 'gotomonToss', 'gotomonColoring', 'mathInvader', 'gotomonMeteor', 'gotomonMerge', 'gotomonBubble', 'gotomonPuyo', 'gotomonBreakout']),
   science: Object.freeze(['wonderLab', 'lifeCycle']),
   language: Object.freeze(['mapTown', 'historyBuild', 'sentenceOrder', 'timedChoice', 'proverbDetective', 'multiSelect', 'asyncChoice', 'gotomonDelivery']),
 });
@@ -29,7 +29,7 @@ const CHOOSE = Object.freeze([
 ].map(([id, subjects]) => Object.freeze({ id, subjects: Object.freeze(subjects) })));
 
 // The newest games: they wear NEW until they are played.
-export const NEWEST = Object.freeze(['wonderLab', 'englishRadio', 'shapeMosaic', 'mapTown', 'abcPost']);
+export const NEWEST = Object.freeze(['gotomonClock', 'wonderLab', 'englishRadio', 'shapeMosaic', 'mapTown']);
 
 // The subject a finished run counts for (the sticker book's 漢字・英語・算数 rewards): a game's own
 // subject, or the one chosen at the start for a game with a choice.
