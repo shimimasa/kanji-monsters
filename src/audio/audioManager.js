@@ -232,11 +232,13 @@ export class AudioManager {
 
     /**
      * このブラウザで再生できる拡張子の優先順を返す（初回のみ判定してキャッシュ）。
-     * iPad/Safari は ogg 非対応なので m4a を先に試す。
+     * 再生できるなら m4a を最初に試す。本番（Vercel）では Git LFS 管理の ogg・mp3 が
+     * LFS のポインタ（約130バイト）のまま配信され、LFS 管理外の m4a だけが本物の音声のため。
+     * m4a を再生できないブラウザでは、これまでどおり ogg・mp3 を試す。
      */
     #extOrder() {
       if (this.#extOrderCache) return this.#extOrderCache;
-      const order = ['ogg', 'm4a', 'mp3'];
+      const order = ['m4a', 'ogg', 'mp3'];
       try {
         const probe = document.createElement('audio');
         const mime = {
@@ -244,11 +246,9 @@ export class AudioManager {
           m4a: 'audio/mp4; codecs="mp4a.40.2"',
           mp3: 'audio/mpeg',
         };
-        const score = ext => {
-          const s = probe.canPlayType(mime[ext]);
-          return s === 'probably' ? 2 : s === 'maybe' ? 1 : 0;
-        };
-        order.sort((a, b) => score(b) - score(a)); // 同点なら元の順序を維持（安定ソート）
+        // 再生できる（probably・maybe）形式を前に。同じなら元の順序（m4a が先）を保つ（安定ソート）。
+        const score = ext => probe.canPlayType(mime[ext]) ? 1 : 0;
+        order.sort((a, b) => score(b) - score(a));
       } catch {}
       this.#extOrderCache = order;
       return order;
