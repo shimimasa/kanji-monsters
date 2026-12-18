@@ -59,9 +59,9 @@ test('未完走と守れなかった結果は捕獲せず、保存失敗後の�
   assert.equal(loadSave().player.collection.gotomonIds.filter(id => id === 'MG-001').length, 1);
 });
 
-test('広場の51体は図鑑のデータと画像に対応する', () => {
+test('広場の52体は図鑑のデータと画像に対応する', () => {
   const ids = getAllMonsterIds({ includeMiniGames: true }).filter(id => id.startsWith('MG-'));
-  assert.equal(ids.length, 51);
+  assert.equal(ids.length, 52);
   for (const id of ids) {
     const monster = getMonsterById(id);
     assert.equal(monster.grade, 0);

@@ -16,7 +16,7 @@ const ONLY = Object.freeze({
   english: Object.freeze(['abcPost', 'englishRadio', 'replyCafe', 'englishRoom', 'englishChoice', 'gotomonFishing', 'gotomonSnake']),
   math: Object.freeze(['gotomonClock', 'shapeMosaic', 'mathSprint', 'gotomonToss', 'gotomonColoring', 'mathInvader', 'gotomonMeteor', 'gotomonMerge', 'gotomonBubble', 'gotomonPuyo', 'gotomonBreakout']),
   science: Object.freeze(['wonderLab', 'lifeCycle']),
-  language: Object.freeze(['mapTown', 'historyBuild', 'sentenceOrder', 'timedChoice', 'proverbDetective', 'multiSelect', 'asyncChoice', 'gotomonDelivery']),
+  language: Object.freeze(['gotomonInvest', 'mapTown', 'historyBuild', 'sentenceOrder', 'timedChoice', 'proverbDetective', 'multiSelect', 'asyncChoice', 'gotomonDelivery']),
 });
 
 // Games where the child picks the subject (their `mode`), newest first, with the subjects each offers.
@@ -29,7 +29,7 @@ const CHOOSE = Object.freeze([
 ].map(([id, subjects]) => Object.freeze({ id, subjects: Object.freeze(subjects) })));
 
 // The newest games: they wear NEW until they are played.
-export const NEWEST = Object.freeze(['gotomonClock', 'wonderLab', 'englishRadio', 'shapeMosaic', 'mapTown']);
+export const NEWEST = Object.freeze(['gotomonInvest', 'gotomonClock', 'wonderLab', 'englishRadio', 'shapeMosaic']);
 
 // The subject a finished run counts for (the sticker book's 漢字・英語・算数 rewards): a game's own
 // subject, or the one chosen at the start for a game with a choice.
