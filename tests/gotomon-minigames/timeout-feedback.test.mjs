@@ -31,8 +31,8 @@ test('an enemy reaching the barrier makes the companion react as a time-out; a w
   assert.ok(game.snapshot().escaped >= 1); assert.equal(game.snapshot().incorrect, 0);
 });
 
-test('the shell plays the shield sound for a time-out and the buzzer only for a wrong answer', () => {
+test('the shell plays the shield sound for a time-out and keeps gentle games quiet after a wrong answer', () => {
   const shell = readFileSync(new URL('../../src/minigames/miniGameShell.js', import.meta.url), 'utf8');
   assert.match(shell, /reaction === 'timeout'\) publish\('playSE', 'shield1'\)/);
-  assert.match(shell, /reaction === 'incorrect'\) publish\('playSE', 'wrong'\)/);
+  assert.match(shell, /reaction === 'incorrect' && !info\.silentIncorrect\) publish\('playSE', 'wrong'\)/);
 });

@@ -102,7 +102,8 @@ test('learning features preserve other five cores/views, reward formulas, kanji 
   const games = ['multiSelect', 'asyncChoice'];
   const files = games.map(id => `src/minigames/${id}/${id}Game.js`);
   // Companion play can select a course; grading and growth formulas remain frozen.
-  // 2026-10-04 (user decision): audioManager can add dedicated sounds; learning records remain frozen.
+  // 2026-10-04 and 2026-10-05 (user decisions): audioManager may add dedicated sounds;
+  // it is intentionally not in this byte-freeze list. Learning records remain frozen.
   files.push('src/minigames/companionGrowth.js', 'src/minigames/scoreRank.js',
     'src/playtest/developmentLogger.js', 'src/core/saveData.js', 'src/core/learningOutcome.js');
   // 2026-10-04 (user decision): the companion is called 「あいぼう」 in hiragana everywhere. That

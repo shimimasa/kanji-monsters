@@ -16,7 +16,8 @@ const NL = String.fromCharCode(10);
 // rebuilt as a real-time arcade game; core.test.mjs and lifecycle.test.mjs specify it now.
 // 2026-10-04 (user decision): the main game's battle screen and main loop are no longer frozen,
 // so they can be improved directly (battle layout, the achievement popups). The save transaction,
-// 2026-10-04 (user decision): audioManager can add dedicated sounds; save and Motion stay frozen.
+// 2026-10-04 and 2026-10-05 (user decisions): audioManager may add dedicated sounds and is
+// intentionally excluded from this byte-freeze list; save transaction and Motion stay frozen.
 test('save transaction and Motion remain unchanged', () => {
   for (const path of ['src/core/gameState.js','src/core/saveData.js','src/core/storageTransaction.js',
     'src/visuals/motion/monsterMotionHost.js']) {
