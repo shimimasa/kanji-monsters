@@ -5,7 +5,7 @@
 // are sent: no name, no account, no learning record. Sending never changes rewards.
 
 // The address of the teacher's Apps Script web app. Empty: the post box is hidden.
-const BUILT_IN_URL = '';
+const BUILT_IN_URL = 'https://script.google.com/macros/s/AKfycbwoozPaUOreJRynrJXYh1AxjhrWwws_VDARgWem3fCTyH500S-H3HK3TI1XrGsPxRDO/exec';
 export const REQUEST_BOX_URL = String((typeof import.meta !== 'undefined' && import.meta.env?.VITE_REQUEST_URL) || BUILT_IN_URL).trim();
 export const isRequestBoxReady = (url = REQUEST_BOX_URL) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url);
 

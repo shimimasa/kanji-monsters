@@ -8,7 +8,8 @@
 - **待っていること（ユーザー）**: `tools/request-mailbox/README.md` の 手順で スプレッドシートと Apps Script を作り、ウェブアプリの URL（`https://script.google.com/macros/s/…/exec`）を 教えてもらう。→ `requestBox.js` の `BUILT_IN_URL` に入れて公開。**URL が 入るまで ボタンは 出ない**（本番に出しても 子どもには 見えない）。
 - **確認**: `npm run build` 成功、全19組 `ALL-PASS`（新規5件：かくし方、200文字・中身、1日5回・URLなしは とじる、オフラインで とっておいて送る、受け取り側の 確認・式よけ・まとめメールの 文面）。試験用URLで ビルドし、Chrome の中で script.google.com への送信を 横取りして（外へは 出していない）PC 1280×800・スマホたて 390×844 で 実際に送信：本文の 090-1234-5678 が「（すうじ）」に、game「ゴトモン・とけいあわせ」・screen「ミニゲーム広場」、画面に「とどいたよ！」。URL なしの ふつうの ビルドでは タイトル・広場とも ボタンなし。ブラウザエラー0件。
 - **確認していないこと**: 本物の Apps Script での 受け取りと 毎週の メール（URL が まだ ない）、実機スマホ。
-- **作業状態**: `feature/content-bank-120` のローカルコミットのみ。push・PR・公開はしていない。
+- **本番公開（2026-12-18）**: ユーザーの指示で [PR #160](https://github.com/shimimasa/kanji-monsters/pull/160) を main `165cc0fc` へマージ、Vercel 本番 `Deployment has completed`。本番の JS に おねがいポストの コードが入り、受け取り URL は 空（ボタンは 出ない）、試験用URLは 含まれないことを確認。
+- **メールの あて先**: ユーザーは「電話機能なし、Gmail だけ」「shimizu.teacher14@gmail.com」と指定。電話・SMS の機能は もともと なく、電話番号は 子どもが書いた時に かくすだけ。メールは Apps Script を作った Google アカウントへ とどくので、そのアカウントで作ってもらう。リポジトリは公開（PUBLIC）なので アドレスは コード・README に 書いていない。
 
 ## 前回の作業（2026-12-18、ゴトモンの おうち）
 
