@@ -94,6 +94,8 @@ import { createHistoryGame } from './historyBuild/historyGame.js';
 import { createHistoryView } from './historyBuild/historyView.js';
 import { createClockGame } from './gotomonClock/clockGame.js';
 import { createClockView } from './gotomonClock/clockView.js';
+import { createInvestGame } from './gotomonInvest/investGame.js';
+import { createInvestView } from './gotomonInvest/investView.js';
 import { createBalancedGame } from './balancedEight/game.js';
 import { createBalancedView } from './balancedEight/view.js';
 import { createPushGame } from './gotomonPush/pushGame.js';
@@ -372,4 +374,6 @@ export const miniGameRegistry = Object.freeze({
     create: createHistoryGame, createView: createHistoryView }),
   gotomonClock: Object.freeze({ id: 'gotomonClock', title: 'ゴトモン・とけいあわせ',
     create: createClockGame, createView: createClockView }),
+  gotomonInvest: Object.freeze({ id: 'gotomonInvest', title: 'ゴトモン・おみせ とうし',
+    create: createInvestGame, createView: createInvestView }),
 });
