@@ -29,6 +29,7 @@ import Speech from './audio/speech.js';
 import { createAchievementToasts, drawAchievementToast } from './ui/achievementToasts.js';
 import { installRotateHint } from './ui/rotateHint.js';
 import { installAdventureGrowth } from './init/adventureGrowth.js';
+import { requestBox } from './services/requestBox.js';
 
 
 /* ----------------------------- ログ静音化 ----------------------------- */
@@ -131,6 +132,9 @@ function loop(now) {
   hideBootProgress();
   // 本編でも あいぼうが そだつ（画面が かわるたびに、答えた数と クリアを XP に する）
   installAdventureGrowth();
+  // おねがいポスト: つながらなかった時に とっておいた おねがいを とどける
+  requestBox.flush().catch(() => {});
+  window.addEventListener('online', () => { requestBox.flush().catch(() => {}); });
   requestAnimationFrame(loop);
 
   // セーブ確認が終わるまでタイトル側の開始操作は既存ガードで止まる。
