@@ -20,8 +20,8 @@ export const toKatakana = text => String(text ?? '').replace(/[\s　]/g, '')
 const nameMatches = (name, query) => !query || toKatakana(name).includes(query);
 
 // friends: the owned Gotomon in the order they were caught ({ id, name, type }).
-// info(id) → { level, plays, friendship } for the sorts.
-export function pickerList(friends = [], { sort = 'plays', type = 'all', query = '', gameId = null, info = () => ({}) } = {}) {
+// info(id) → { level, plays, friendship } for the sorts. pinned: いつもの チーム, always first (in its order).
+export function pickerList(friends = [], { sort = 'plays', type = 'all', query = '', gameId = null, info = () => ({}), pinned = [] } = {}) {
   const wanted = toKatakana(query), favoured = gameId ? GAME_TYPES[gameId] : null;
   const rows = friends.map((friend, caught) => {
     const value = info(friend.id) ?? {};
@@ -34,8 +34,9 @@ export function pickerList(friends = [], { sort = 'plays', type = 'all', query =
     friendship: (a, b) => b.friendship - a.friendship || b.level - a.level,
     newest: (a, b) => b.caught - a.caught,
   }[sort] ?? (() => 0);
+  const pin = id => { const at = pinned.indexOf(id); return at < 0 ? Infinity : at; };
   // Ties keep the order they were caught in, so the list never shuffles.
-  return rows.sort((a, b) => by(a, b) || a.caught - b.caught).map(row => row.friend);
+  return rows.sort((a, b) => (pin(a.friend.id) - pin(b.friend.id) || 0) || by(a, b) || a.caught - b.caught).map(row => row.friend);
 }
 
 // The types the owned Gotomon have, for the filter chips (in the fixed type order).

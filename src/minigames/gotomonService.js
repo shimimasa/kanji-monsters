@@ -5,6 +5,7 @@ import { getMonsterById } from '../loaders/dataLoader.js';
 import { getBonusMonsterFolder } from '../utils/monsterImagePaths.js';
 import { growthStatus, calculateXP, supportStyle, XP_THRESHOLDS } from './companionGrowth.js';
 import { adventureXP, depositXP } from './adventureXp.js';
+import { normalizeHouse } from './gotomonHouse.js';
 import { betterRank } from './scoreRank.js';
 import { gameRank } from './gameRank.js';
 import { supportsShortCourse } from './courseLength.js';
@@ -322,6 +323,24 @@ export function createGotomonService({ ready = isSaveSessionReady, capture = cap
       if (outcome.ok && run) run.receipt = reward;
       if (outcome.ok && reward?.sticker) reviewable.set(sessionId, { owner, gameId, gotomonId });
       return { ...outcome, reward: outcome.ok ? reward : null };
+    },
+    // ゴトモンの おうち: rooms and いつもの チーム, cleaned against the Gotomon owned now.
+    getHouse() {
+      const current = read();
+      return normalizeHouse(current?.snapshot.player.miniGames?.house, ownedIdsFromSnapshot(current?.snapshot));
+    },
+    // change(house) returns the next house (or null to refuse). Only rooms and the team change.
+    updateHouse(change) {
+      let house = null;
+      const outcome = save(snapshot => {
+        const owned = snapshot.player.collection.gotomonIds;
+        const progress = snapshot.player.miniGames ??= { version: 1, games: {}, companions: {} };
+        const next = change(normalizeHouse(progress.house, owned));
+        if (!next) throw new Error('House change refused');
+        house = normalizeHouse(next, owned);
+        progress.house = house;
+      });
+      return { ...outcome, house: outcome.ok ? house : null };
     },
     // The main adventure's saved counts, read with the save's owner in one go (adventureGrowth).
     getAdventureCounts() {

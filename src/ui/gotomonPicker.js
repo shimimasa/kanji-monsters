@@ -10,7 +10,8 @@ const writeSort = value => { try { localStorage.setItem(SORT_KEY, value); } catc
 
 // friends: owned Gotomon in caught order. info(id) → { level, plays, friendship }.
 // isPressed(id) marks the chosen ones; onPick(friend) is called on a tap.
-export function createGotomonPicker({ doc, friends, info, gameId = null, isPressed = () => false, onPick, cardClass = 'yt-friend-choice' }) {
+// pinned(): いつもの チーム (shown first, with a badge).
+export function createGotomonPicker({ doc, friends, info, gameId = null, isPressed = () => false, onPick, cardClass = 'yt-friend-choice', pinned = () => [] }) {
   let sort = readSort(), type = 'all', query = '', shown = PICKER_PAGE;
   if (sort === 'favoured' && !gameId) sort = 'plays';
   const root = element(doc, 'div', 'yt-gpicker');
@@ -39,13 +40,15 @@ export function createGotomonPicker({ doc, friends, info, gameId = null, isPress
   root.append(countLine, grid, more);
 
   function render() {
-    const list = pickerList(friends, { sort, type, query, gameId, info });
+    const team = pinned() ?? [];
+    const list = pickerList(friends, { sort, type, query, gameId, info, pinned: team });
     chipButtons.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.type === type)));
     grid.textContent = '';
     for (const friend of list.slice(0, shown)) {
       const value = info(friend.id) ?? {};
       const card = button(doc, '', () => onPick(friend), cardClass);
       card.dataset.gotomonId = friend.id; card.setAttribute('aria-pressed', String(!!isPressed(friend.id)));
+      if (team.includes(friend.id)) card.append(element(doc, 'span', 'yt-gpicker-team', '⭐ チーム'));
       card.append(companionPortrait(doc, friend), element(doc, 'strong', '', friend.name), typeChip(doc, friend.type),
         element(doc, 'small', '', `Lv${value.level ?? 1} · なかよし ${value.friendship ?? 0}`));
       grid.append(card);

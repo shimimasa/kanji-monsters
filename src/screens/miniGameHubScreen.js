@@ -27,6 +27,7 @@ import { NEW_GAME_CONTENT } from '../minigames/balancedEight/content.js';
 import { CLOCK_LEVELS } from '../minigames/gotomonClock/clockContent.js';
 import { createGotomonPicker } from '../ui/gotomonPicker.js';
 import { createSeedDialog } from '../ui/seedDialog.js';
+import { createHouseDialog } from '../ui/gotomonHouseDialog.js';
 
 // Photo rally spots: elementary stages the child has reached in the adventure.
 const rallyStages = () => {
@@ -70,6 +71,9 @@ const hub = {
     // はいごう: two Lv5 Gotomon meet a legend.
     const breeding = button(doc, 'はいごう', () => this.showBreeding()); breeding.dataset.action = 'breeding';
     if (selected) tools.append(breeding);
+    // ゴトモンの おうち: rooms and いつもの チーム, apart from the dex.
+    const house = button(doc, '🏠 おうち', () => this.showHouse(), 'yt-house-open'); house.dataset.action = 'house';
+    if (selected) tools.append(house);
     const albumButton = button(doc, 'アルバム', () => this.showAlbum());
     albumButton.dataset.action = 'photo-album';
     tools.append(albumButton, notebook, button(doc, 'タイトルへ', () => publish('changeScreen', 'title')));
@@ -282,9 +286,20 @@ const hub = {
       onClose: () => { if (!leaveToPlay) this.root?.querySelector('[data-action=evolution]')?.focus(); } });
     this.dialog = dialog; this.root.append(dialog); dialog.showModal();
   },
-  showSeeds() {
+  showHouse() {
     this.dialog?.close(); this.dialog?.remove();
-    const dialog = createSeedDialog({ doc: document, service: gotomonService, selectedId: gotomonService.getSelectedGotomon()?.id,
+    const dialog = createHouseDialog({ doc: document, service: gotomonService,
+      onSeeds: id => this.showSeeds(id),
+      onClose: changed => {
+        if (this.dialog === dialog) this.dialog = null;
+        if (changed && !this.dialog) publish('changeScreen', 'miniGameHub');
+        else if (!this.dialog) this.root?.querySelector('[data-action=house]')?.focus();
+      } });
+    this.dialog = dialog; this.root.append(dialog); dialog.showModal();
+  },
+  showSeeds(targetId = gotomonService.getSelectedGotomon()?.id) {
+    this.dialog?.close(); this.dialog?.remove();
+    const dialog = createSeedDialog({ doc: document, service: gotomonService, selectedId: targetId,
       onEvolution: id => this.showEvolution(id),
       onClose: changed => {
         if (this.dialog === dialog) this.dialog = null;
@@ -523,7 +538,7 @@ const hub = {
     const pickerTitle = element(doc, 'p', 'yt-team-picker-title');
     const done = button(doc, '', () => { pickMode = null; syncTeam(); begin.focus?.(); }, 'yt-team-done');
     done.dataset.action = 'picker-done';
-    const picker = createGotomonPicker({ doc, friends: owned, info, gameId: definition.id,
+    const picker = createGotomonPicker({ doc, friends: owned, info, gameId: definition.id, pinned: () => gotomonService.getHouse().team,
       isPressed: id => pickMode === 'support' ? supporterIds.includes(id) : id === selectedId,
       onPick: friend => {
         if (pickMode === 'support') {

@@ -20,7 +20,7 @@ export function createSeedDialog({ doc, service, selectedId, onEvolution = () =>
   other.dataset.action = 'seed-choose';
   const stats = service.getProgress().companions ?? {};
   const info = id => ({ level: service.getGrowth(id).level, plays: stats[id]?.plays ?? 0, friendship: stats[id]?.friendship ?? 0 });
-  const picker = createGotomonPicker({ doc, friends: owned, info, isPressed: id => id === targetId,
+  const picker = createGotomonPicker({ doc, friends: owned, info, isPressed: id => id === targetId, pinned: () => service.getHouse?.().team ?? [],
     onPick: friend => {
       targetId = friend.id; choosing = false; result.textContent = ''; paint();
       target.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });

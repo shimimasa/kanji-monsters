@@ -5,6 +5,7 @@ import { validateCompanionOutfit } from '../minigames/companionOutfits.js';
 import { validateParty } from '../minigames/gotomonMoves.js';
 import { validateBreeding } from '../minigames/gotomonBreeding.js';
 import { validateCompanionLook } from '../minigames/companionLooks.js';
+import { validateHouse } from '../minigames/gotomonHouse.js';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function requireRecord(value, label) {
@@ -123,6 +124,8 @@ export function validateSave(save, currentVersion) {
   }
   if (save.player.miniGames?.party !== undefined) validateParty(save.player.miniGames.party);
   if (save.player.miniGames?.breeding !== undefined) validateBreeding(save.player.miniGames.breeding);
+  // ゴトモンの おうち: rooms, where each Gotomon lives, and いつもの チーム.
+  if (save.player.miniGames?.house !== undefined) validateHouse(save.player.miniGames.house);
   // けいけんちの たね: the shared XP jar (a whole number, 0..99999).
   const bank = save.player.miniGames?.xpBank;
   if (bank !== undefined) {
