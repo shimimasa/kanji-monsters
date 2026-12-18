@@ -25,6 +25,8 @@ import { supportEffectOf, MAX_SUPPORTERS } from '../minigames/gotomonMoves.js';
 import { stageData, getMonsterById } from '../loaders/dataLoader.js';
 import { NEW_GAME_CONTENT } from '../minigames/balancedEight/content.js';
 import { CLOCK_LEVELS } from '../minigames/gotomonClock/clockContent.js';
+import { createGotomonPicker } from '../ui/gotomonPicker.js';
+import { createSeedDialog } from '../ui/seedDialog.js';
 
 // Photo rally spots: elementary stages the child has reached in the adventure.
 const rallyStages = () => {
@@ -89,7 +91,10 @@ const hub = {
       const cheer = !evolve ? 'いっしょに あそぼう！' : evolve.unlocked ? 'しんかのへやで すがたを えらべるよ！' : `あと Lv${evolve.need - evolve.have}で しんか！`;
       const evolution = button(doc, evolve?.unlocked ? '✨ しんかのへやへ' : 'しんかのへや', () => this.showEvolution(), 'yt-evolution-open');
       evolution.dataset.action = 'evolution';
-      banner.append(companionPortrait(doc, selected), details, book, evolution, element(doc, 'p', 'yt-friend-cheer', cheer));
+      // けいけんちの たね: the shared XP jar, given to any Gotomon.
+      const seeds = button(doc, `🌱 たね ${gotomonService.getXpBank()}`, () => this.showSeeds(), 'yt-seed-open');
+      seeds.dataset.action = 'seeds';
+      banner.append(companionPortrait(doc, selected), details, book, evolution, seeds, element(doc, 'p', 'yt-friend-cheer', cheer));
     }
     else banner.append(element(doc, 'p', '', 'あいぼうは、冒険のステージをクリアして捕まえよう。'), button(doc, '冒険へ', () => publish('changeScreen', 'title'), 'yt-primary'));
     wrap.append(banner);
@@ -275,6 +280,18 @@ const hub = {
         if (selected && old) old.replaceWith(companionPortrait(document, selected));
       },
       onClose: () => { if (!leaveToPlay) this.root?.querySelector('[data-action=evolution]')?.focus(); } });
+    this.dialog = dialog; this.root.append(dialog); dialog.showModal();
+  },
+  showSeeds() {
+    this.dialog?.close(); this.dialog?.remove();
+    const dialog = createSeedDialog({ doc: document, service: gotomonService, selectedId: gotomonService.getSelectedGotomon()?.id,
+      onEvolution: id => this.showEvolution(id),
+      onClose: changed => {
+        if (this.dialog === dialog) this.dialog = null;
+        // The banner shows the new level and the jar at once.
+        if (changed && !this.dialog) publish('changeScreen', 'miniGameHub');
+        else this.root?.querySelector('[data-action=seeds]')?.focus();
+      } });
     this.dialog = dialog; this.root.append(dialog); dialog.showModal();
   },
   showAllStickers() {
@@ -495,43 +512,77 @@ const hub = {
         ...(['gotomonShooter', 'gotomonParts', 'gotomonSlash', 'gotomonDrum', 'gotomonRace', 'gotomonLink', 'gotomonSeek', 'gotomonMaze', 'gotomonJump', 'gotomonTag', 'gotomonGolf', 'gotomonHop', 'gotomonLand', 'gotomonTrace', 'gotomonPush'].includes(definition.id) ? { mode } : {}),
         ...(['photoRally', 'tripSugoroku', 'kanjiBingo', 'kanjiMemory', 'gotomonShop', 'kanjiSort'].includes(definition.id) ? { stageId } : {}) } });
     }, 'yt-primary'); begin.dataset.action = 'start-game'; begin.disabled = !owned.length;
-    const grid = element(doc, 'div', 'yt-picker-grid');
+    // B1: the team (いつもの あいぼう and its supporters) as one compact card; the list opens
+    // only on かえる / ＋, sorted, narrowed and searched (createGotomonPicker).
     const stats = gotomonService.getProgress().companions ?? {};
-    for (const friend of owned) {
-      const choice = button(doc, '', () => {
-        if (PLAYTEST_ENABLED) trackPlaytest('companionChosen', {gameId:definition.id,gotomonId:friend.id});
-        selectedId = friend.id;
-        supporterIds = supporterIds.filter(id => id !== selectedId); syncParty();
-        updateCourse();
-        for (const node of grid.children) node.setAttribute('aria-pressed', String(node.dataset.gotomonId === selectedId));
-        begin.textContent = `${friend.name}とスタート`;
-        describe(friend);
-      }, 'yt-friend-choice');
-      choice.dataset.gotomonId = friend.id; choice.setAttribute('aria-pressed', String(friend.id === selectedId));
-      choice.append(companionPortrait(doc, friend), element(doc, 'strong', '', friend.name), typeChip(doc, friend.type),
-        element(doc, 'small', '', `Lv${gotomonService.getGrowth(friend.id).level} · なかよし ${stats[friend.id]?.friendship ?? 0}`)); grid.append(choice);
-    }
-    // The supporters: a compact row of the other Gotomon; a third pick replaces the oldest one.
-    const party = element(doc, 'div', 'yt-party'), partyTitle = element(doc, 'p', 'yt-party-title');
-    const partyGrid = element(doc, 'div', 'yt-party-grid'); partyGrid.setAttribute('role', 'group'); partyGrid.setAttribute('aria-label', 'サポーター');
-    const partyNote = element(doc, 'p', 'yt-note');
-    const syncParty = () => {
-      partyTitle.textContent = `サポーター ${supporterIds.length}/${MAX_SUPPORTERS}（いっしょに来て、XPを はんぶん もらう）`;
-      for (const node of partyGrid.children) { node.hidden = node.dataset.gotomonId === selectedId; node.setAttribute('aria-pressed', String(supporterIds.includes(node.dataset.gotomonId))); }
-      partyNote.textContent = supporterIds.length ? supporterIds.map(id => { const mate = owned.find(item => item.id === id); return `${mate.name}：${supportEffectOf(mate.type).name}（${supportEffectOf(mate.type).text}）`; }).join(' / ') : 'えらばなくても あそべます。';
+    const info = id => ({ level: gotomonService.getGrowth(id).level, plays: stats[id]?.plays ?? 0, friendship: stats[id]?.friendship ?? 0 });
+    let pickMode = selectedId ? null : 'lead';
+    const team = element(doc, 'section', 'yt-team'); team.setAttribute('aria-label', 'いっしょに いく ゴトモン');
+    const partyNote = element(doc, 'p', 'yt-note yt-team-note');
+    const pickerBox = element(doc, 'section', 'yt-team-picker');
+    const pickerTitle = element(doc, 'p', 'yt-team-picker-title');
+    const done = button(doc, '', () => { pickMode = null; syncTeam(); begin.focus?.(); }, 'yt-team-done');
+    done.dataset.action = 'picker-done';
+    const picker = createGotomonPicker({ doc, friends: owned, info, gameId: definition.id,
+      isPressed: id => pickMode === 'support' ? supporterIds.includes(id) : id === selectedId,
+      onPick: friend => {
+        if (pickMode === 'support') {
+          if (friend.id === selectedId) return;
+          supporterIds = supporterIds.includes(friend.id) ? supporterIds.filter(id => id !== friend.id) : [...supporterIds, friend.id].slice(-MAX_SUPPORTERS);
+        } else {
+          if (PLAYTEST_ENABLED) trackPlaytest('companionChosen', {gameId:definition.id,gotomonId:friend.id});
+          selectedId = friend.id; supporterIds = supporterIds.filter(id => id !== selectedId);
+          updateCourse(); begin.textContent = `${friend.name}とスタート`; begin.disabled = false; describe(friend);
+          pickMode = null;
+        }
+        syncTeam();
+        if (!pickMode) begin.focus?.({ preventScroll: true });
+      } });
+    pickerBox.append(pickerTitle, picker.root, done);
+    const open = mode => { pickMode = mode; syncTeam(); picker.focus(); };
+    const syncTeam = () => {
+      team.textContent = '';
+      const lead = owned.find(item => item.id === selectedId);
+      if (lead) {
+        // Tapping the card also opens the list (かえる).
+        const card = button(doc, '', () => open('lead'), 'yt-team-lead yt-friend-choice');
+        card.dataset.gotomonId = lead.id; card.setAttribute('aria-pressed', 'true');
+        card.setAttribute('aria-label', `あいぼう：${lead.name}。タップで かえる`);
+        const copy = element(doc, 'span', 'yt-team-copy');
+        const value = info(lead.id);
+        copy.append(element(doc, 'small', '', 'いっしょに いく あいぼう'), element(doc, 'strong', '', lead.name), typeChip(doc, lead.type),
+          element(doc, 'span', 'yt-team-level', `Lv${value.level} · なかよし ${value.friendship}`));
+        card.append(companionPortrait(doc, lead), copy, element(doc, 'span', 'yt-team-change', 'かえる ▸'));
+        team.append(card);
+      }
+      if (owned.length > 1 && lead) {
+        const row = element(doc, 'div', 'yt-team-supporters');
+        row.append(element(doc, 'span', 'yt-team-supporters-title', `サポーター ${supporterIds.length}/${MAX_SUPPORTERS}`));
+        for (const id of supporterIds) {
+          const mate = owned.find(item => item.id === id);
+          if (!mate) continue;
+          const chip = button(doc, '', () => { supporterIds = supporterIds.filter(other => other !== id); syncTeam(); }, 'yt-team-mate');
+          chip.dataset.gotomonId = id; chip.setAttribute('aria-label', `${mate.name}を サポーターから はずす`);
+          chip.append(companionPortrait(doc, mate), element(doc, 'span', '', mate.name), element(doc, 'span', 'yt-team-mate-x', '×'));
+          row.append(chip);
+        }
+        const add = button(doc, supporterIds.length ? '＋ かえる' : '＋ サポーターを えらぶ', () => open('support'), 'yt-team-add');
+        add.dataset.action = 'choose-supporters';
+        row.append(add); team.append(row);
+        partyNote.textContent = supporterIds.length
+          ? supporterIds.map(id => { const mate = owned.find(item => item.id === id); return mate ? `${mate.name}：${supportEffectOf(mate.type).name}（${supportEffectOf(mate.type).text}）` : ''; }).filter(Boolean).join(' / ') + ' · サポーターは XPを はんぶん もらう'
+          : 'サポーターは えらばなくても あそべます（いっしょに 来ると XPを はんぶん もらう）。';
+      } else partyNote.textContent = '';
+      pickerBox.hidden = !pickMode || !owned.length;
+      pickerTitle.textContent = pickMode === 'support' ? `サポーターを えらぶ（${MAX_SUPPORTERS}ひきまで。もう一度 おすと はずれる）` : 'いっしょに いく あいぼうを えらぶ';
+      done.textContent = pickMode === 'support' ? 'できた' : 'とじる';
+      done.hidden = pickMode === 'lead' && !lead;
+      picker.refresh();
     };
-    for (const friend of owned) {
-      const chip = button(doc, '', () => {
-        supporterIds = supporterIds.includes(friend.id) ? supporterIds.filter(id => id !== friend.id) : [...supporterIds, friend.id].slice(-MAX_SUPPORTERS);
-        syncParty();
-      }, 'yt-party-choice');
-      chip.dataset.gotomonId = friend.id;
-      chip.append(companionPortrait(doc, friend), element(doc, 'span', '', friend.name), typeChip(doc, friend.type)); partyGrid.append(chip);
-    }
-    syncParty();
-    if (owned.length > 1) party.append(partyTitle, partyGrid, partyNote);
+    begin.disabled = !owned.length || !selectedId;
     if (!owned.length) dialog.append(element(doc, 'p', '', 'まだ捕獲したゴトモンがいません。本編でステージをクリアして、なかまに しよう。'), button(doc, '冒険へ', () => publish('changeScreen', 'title')));
-    dialog.append(grid, party, courseLabel, message, begin, element(doc, 'p', 'yt-note', '通常コースと復習は、どのあいぼうでも遊べます。得意コースでも問題の正解は同じです。'));
+    syncTeam();
+    dialog.append(team, partyNote, pickerBox, courseLabel, message, begin, element(doc, 'p', 'yt-note', '通常コースと復習は、どのあいぼうでも遊べます。得意コースでも問題の正解は同じです。'));
     this.root.append(dialog); this.dialog = dialog; dialog.showModal();
     if (playOptions.quickStart && !begin.disabled) { begin.click(); return; }
     if (selected) begin.focus();

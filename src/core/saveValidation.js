@@ -123,6 +123,12 @@ export function validateSave(save, currentVersion) {
   }
   if (save.player.miniGames?.party !== undefined) validateParty(save.player.miniGames.party);
   if (save.player.miniGames?.breeding !== undefined) validateBreeding(save.player.miniGames.breeding);
+  // けいけんちの たね: the shared XP jar (a whole number, 0..99999).
+  const bank = save.player.miniGames?.xpBank;
+  if (bank !== undefined) {
+    requireRecord(bank, 'xp bank');
+    if (bank.version !== 1 || !Number.isSafeInteger(bank.xp) || bank.xp < 0 || bank.xp > 99999) throw new Error('Invalid xp bank');
+  }
   const activity = save.player.miniGames?.hubActivity;
   if (activity !== undefined) {
     requireRecord(activity, 'hub activity');
