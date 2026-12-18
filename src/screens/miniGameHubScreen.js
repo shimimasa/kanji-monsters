@@ -24,6 +24,7 @@ import { miniGameGotomonFor } from '../minigames/miniGameGotomonCatalog.js';
 import { supportEffectOf, MAX_SUPPORTERS } from '../minigames/gotomonMoves.js';
 import { stageData, getMonsterById } from '../loaders/dataLoader.js';
 import { NEW_GAME_CONTENT } from '../minigames/balancedEight/content.js';
+import { CLOCK_LEVELS } from '../minigames/gotomonClock/clockContent.js';
 
 // Photo rally spots: elementary stages the child has reached in the adventure.
 const rallyStages = () => {
@@ -359,6 +360,16 @@ const hub = {
       select.onchange = () => { mathLevel = select.value; }; label.append(select); dialog.append(label,
         element(doc, 'p', 'yt-note', definition.id === 'gotomonBubble' ? 'どちらも15発。泡にとじこめられているのは、きみがつかまえたゴトモンたちです。' : definition.id === 'gotomonPuyo' ? 'どちらも16組。たまごからうまれるのは、きみが旅で出会ったゴトモンたちです。' : definition.id === 'gotomonBreakout' ? 'いつものコースは12問。ブロックから出てくるのは、きみが旅で出会ったゴトモンたちです。' : definition.id === 'gotomonMeteor' ? 'どちらも12こ。基地を守るのは、きみがつかまえたゴトモンたちです。' : definition.id === 'gotomonColoring' ? 'ぬりえになるのは、きみがつかまえたゴトモン（まだいなければ旅で出会ったゴトモン）です。' : definition.id === 'gotomonMerge' ? 'どちらも16問。タイルの数が大きくなると、旅で出会ったゴトモンにかわります。' : 'いつものコースは12球。かごを持つのは、きみがつかまえたゴトモンたちです。'));
     }
+    let clockLevelId = 'hour';
+    if (definition.id === 'gotomonClock') {
+      const label = element(doc, 'label', 'yt-memory-picker', 'とけいの むずかしさ');
+      const select = element(doc, 'select'); select.setAttribute('aria-label', 'とけいの むずかしさ');
+      for (const level of CLOCK_LEVELS) {
+        const option = element(doc, 'option', '', `${level.name}（れい：${level.example}）`); option.value = level.id; select.append(option);
+      }
+      select.onchange = () => { clockLevelId = select.value; }; label.append(select); dialog.append(label,
+        element(doc, 'p', 'yt-note', 'どれも6つ。じかんせいげんは ありません。とけいを もってくるのは、きみが旅で出会ったゴトモンたちです。'));
+    }
     let courseLength = playOptions.courseLength || readLength();
     if (supportsShortCourse(definition.id) && !playOptions.review) {
       const label = element(doc, 'label', 'yt-memory-picker', '今回あそぶ長さ');
@@ -480,6 +491,7 @@ const hub = {
         ...(definition.id === 'sentenceOrder' ? { sentenceLevel } : {}),
         ...(['gotomonToss', 'gotomonBubble', 'gotomonPuyo', 'gotomonBreakout', 'gotomonMeteor', 'gotomonColoring', 'gotomonMerge'].includes(definition.id) ? { mathLevel } : {}),
         ...(definition.id === 'gotomonDelivery' ? { region } : {}),
+        ...(definition.id === 'gotomonClock' ? { mathLevel: clockLevelId } : {}),
         ...(['gotomonShooter', 'gotomonParts', 'gotomonSlash', 'gotomonDrum', 'gotomonRace', 'gotomonLink', 'gotomonSeek', 'gotomonMaze', 'gotomonJump', 'gotomonTag', 'gotomonGolf', 'gotomonHop', 'gotomonLand', 'gotomonTrace', 'gotomonPush'].includes(definition.id) ? { mode } : {}),
         ...(['photoRally', 'tripSugoroku', 'kanjiBingo', 'kanjiMemory', 'gotomonShop', 'kanjiSort'].includes(definition.id) ? { stageId } : {}) } });
     }, 'yt-primary'); begin.dataset.action = 'start-game'; begin.disabled = !owned.length;

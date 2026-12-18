@@ -92,6 +92,8 @@ import { createTraceGame } from './gotomonTrace/traceGame.js';
 import { createTraceView } from './gotomonTrace/traceView.js';
 import { createHistoryGame } from './historyBuild/historyGame.js';
 import { createHistoryView } from './historyBuild/historyView.js';
+import { createClockGame } from './gotomonClock/clockGame.js';
+import { createClockView } from './gotomonClock/clockView.js';
 import { createBalancedGame } from './balancedEight/game.js';
 import { createBalancedView } from './balancedEight/view.js';
 import { createPushGame } from './gotomonPush/pushGame.js';
@@ -368,4 +370,6 @@ export const miniGameRegistry = Object.freeze({
   shapeMosaic: balancedEntry('shapeMosaic', 'かたちのモザイク'),
   historyBuild: Object.freeze({ id: 'historyBuild', title: 'れきしのカードづくり',
     create: createHistoryGame, createView: createHistoryView }),
+  gotomonClock: Object.freeze({ id: 'gotomonClock', title: 'ゴトモン・とけいあわせ',
+    create: createClockGame, createView: createClockView }),
 });
