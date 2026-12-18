@@ -8,6 +8,8 @@ import { stageData } from '../loaders/dataLoader.js';
 import { listSlots, switchToSlot } from '../core/saveSlots.js';
 import { createScreenLifecycle } from '../core/screenLifecycle.js';
 import { createAdventureTitle } from './adventureTitle.js';
+import { openRequestDialog } from '../ui/requestDialog.js';
+import { requestBox } from '../services/requestBox.js';
 const titleState = {
   _lifecycle: createScreenLifecycle(),
   /** 画面表示時の初期化 */
@@ -116,6 +118,7 @@ const titleState = {
       onResume: this.continueButton ? this._lifecycle.guard(() => this._quickResume()) : null,
       resumeLabel: this._resumeLabel(),
       onReset: this.resetButton ? () => this._resetGameData() : null,
+      onRequest: requestBox.ready() ? () => openRequestDialog({ screen: 'タイトル' }) : null,
     });
   },
 

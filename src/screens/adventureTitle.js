@@ -1,7 +1,7 @@
 import { element, button, companionPortrait, isolateScreen } from '../ui/adventureUI.js';
 import { gotomonService } from '../minigames/gotomonService.js';
 
-export function createAdventureTitle({ document: doc = document, playerName, onStart, onHub, onSettings, onSlots, onDex, onResume, resumeLabel, onReset }) {
+export function createAdventureTitle({ document: doc = document, playerName, onStart, onHub, onSettings, onSlots, onDex, onResume, resumeLabel, onReset, onRequest = null }) {
   const root = element(doc, 'section', 'yt-world yt-title'); root.id = 'adventureTitle';
   root.setAttribute('aria-label', 'ヨミタビ タイトル');
   const content = element(doc, 'div', 'yt-title-content'); root.append(content);
@@ -40,6 +40,8 @@ export function createAdventureTitle({ document: doc = document, playerName, onS
   content.append(element(doc, 'p', 'yt-note', friend ? `${friend.name}とミニゲームにも挑戦できるよ。` : 'ミニゲームのプレイにはあいぼうが必要です。本編でゴトモンを なかまに しよう。'));
   const links = element(doc, 'nav', 'yt-title-links'); links.setAttribute('aria-label', '補助メニュー');
   links.append(button(doc, 'ゴトモン図鑑', onDex), button(doc, 'せってい', onSettings), button(doc, 'だれが あそぶ？', onSlots));
+  // おねがいポスト（先生の 受け取り先が 用意できた時だけ）
+  if (onRequest) { const post = button(doc, '📮 おねがいを おくる', onRequest); post.id = 'titleRequestButton'; links.append(post); }
   if (onReset) {
     const details = element(doc, 'details'); details.append(element(doc, 'summary', '', 'データ管理'), button(doc, 'はじめから（全データリセット）', onReset)); links.append(details);
   }

@@ -28,6 +28,8 @@ import { CLOCK_LEVELS } from '../minigames/gotomonClock/clockContent.js';
 import { createGotomonPicker } from '../ui/gotomonPicker.js';
 import { createSeedDialog } from '../ui/seedDialog.js';
 import { createHouseDialog } from '../ui/gotomonHouseDialog.js';
+import { openRequestDialog } from '../ui/requestDialog.js';
+import { requestBox } from '../services/requestBox.js';
 
 // Photo rally spots: elementary stages the child has reached in the adventure.
 const rallyStages = () => {
@@ -74,6 +76,12 @@ const hub = {
     // ゴトモンの おうち: rooms and いつもの チーム, apart from the dex.
     const house = button(doc, '🏠 おうち', () => this.showHouse(), 'yt-house-open'); house.dataset.action = 'house';
     if (selected) tools.append(house);
+    // おねがいポスト: a wish to the teacher (shown once the teacher's mailbox is set up).
+    if (requestBox.ready()) {
+      const post = button(doc, '📮 おねがい', () => openRequestDialog({ doc, screen: 'ミニゲーム広場',
+        games: Object.values(miniGameRegistry).map(({ id, title }) => ({ id, title })) }), 'yt-request-open');
+      post.dataset.action = 'request'; tools.append(post);
+    }
     const albumButton = button(doc, 'アルバム', () => this.showAlbum());
     albumButton.dataset.action = 'photo-album';
     tools.append(albumButton, notebook, button(doc, 'タイトルへ', () => publish('changeScreen', 'title')));
